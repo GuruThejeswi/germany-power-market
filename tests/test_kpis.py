@@ -81,3 +81,14 @@ def test_battery_spread(con):
     # every day: max 100, min -10 -> 1h spread 110
     assert spreads.loc[0, "avg_spread_1h"] == pytest.approx(110.0)
     assert spreads.loc[0, "days"] == 2
+
+def test_zero_price_is_not_negative(tmp_path):
+    # one hour at exactly 0 EUR: must count as zero-price, NOT as negative
+    path = make_two_days(tmp_path)
+    df = pd.read_parquet(path)
+    df.iloc[20, df.columns.get_loc("price_de_lu")] = 0.0
+    df.to_parquet(path)
+
+    yearly = kpis.run_query(kpis.connect(path), "01_yearly_kpis")
+    assert yearly.loc[0, "negative_hours"] == 8
+    assert yearly.loc[0, "zero_price_hours"] == 1

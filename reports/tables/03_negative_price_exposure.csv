@@ -1,0 +1,6 @@
+year,negative_hours,negative_hours_midday,solar_twh_in_negative,solar_share_in_negative_pct,wind_share_in_negative_pct,avg_negative_price,longest_negative_run_h
+2021,139,88,1.94,4.2,3.4,-16.36,17
+2022,69,43,0.88,1.6,1.6,-2.08,8
+2023,301,181,4.62,8.3,5.5,-12.87,36
+2024,457,351,11.62,18.4,6.0,-11.5,18
+2025,573,512,17.81,24.1,6.9,-10.95,20

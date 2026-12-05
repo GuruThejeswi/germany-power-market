@@ -1,0 +1,6 @@
+year,hours,generation_twh,renewable_share_pct,baseload_price,load_weighted_price,solar_capture_price,wind_on_capture_price,wind_off_capture_price,solar_capture_rate,wind_on_capture_rate,wind_off_capture_rate,negative_hours,zero_price_hours,min_price,max_price,price_volatility
+2021,8760,511.3,41.9,96.85,100.36,75.45,80.74,92.36,0.779,0.834,0.954,139,7,-69.0,620.0,73.68
+2022,8760,500.0,46.7,235.45,237.45,222.25,168.31,194.47,0.944,0.715,0.826,69,6,-19.04,871.0,142.81
+2023,8760,453.6,55.5,95.18,98.31,72.17,78.57,86.56,0.758,0.825,0.91,301,24,-500.0,524.27,47.58
+2024,8784,437.7,58.5,78.51,80.98,46.23,64.54,71.4,0.589,0.822,0.909,457,62,-135.45,936.28,52.73
+2025,8760,437.9,58.9,89.32,92.42,46.07,77.31,85.53,0.516,0.866,0.958,573,82,-250.32,583.4,52.1

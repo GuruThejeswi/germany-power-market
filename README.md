@@ -20,21 +20,24 @@ how solar and wind growth reshapes prices, what that means for renewable revenue
 3. **Regulatory exposure:** almost a quarter of German solar energy in 2025 was produced in negative-price hours, the periods in which new PV systems receive no EEG payment under §51 EEG (Solarspitzengesetz, since 25 Feb 2025).
 4. **Wind is far less affected:** onshore wind capture rate stayed at 0.82–0.87.
 5. **Battery opportunity grows:** the average daily 4-hour price spread rose from €80 (2023) to €100/MWh (2025), and days with a spread above €100 doubled (89 → 177).
-6. **Battery value is rising:** an optimised 1 MW / 2 MWh battery could have earned up to **€89k per MW in 2025**, up from €69k in 2023 (+29 %), from day-ahead arbitrage alone.
+6. **Battery value is rising:** an optimised 1 MW / 2 MWh battery could have earned up to **€89k per MW in 2025** (+29 % vs 2023) from day-ahead arbitrage; even a naive strategy planning with yesterday's prices earned **€76k**.
 
 ### Battery arbitrage revenue (optimisation model)
 
-Maximum day-ahead arbitrage revenue, € thousand per MW per year (1 MW, 88 % round-trip efficiency, one optimisation per day, perfect foresight):
+Day-ahead arbitrage revenue, € thousand per MW per year (1 MW, 88 % round-trip efficiency, one optimisation per day):
 
-| Year | 1-hour battery | 2-hour battery | 4-hour battery |
-|---|---|---|---|
-| 2021 | 29 | 54 | 88 |
-| 2022 | 71 | 130 | 213 |
-| 2023 | 37 | 69 | 110 |
-| 2024 | 44 | 80 | 127 |
-| 2025 | 49 | 89 | 143 |
+| Year | 2h battery, perfect foresight | 2h battery, naive forecast | Share captured | 4h battery, perfect | 4h battery, forecast |
+|---|---|---|---|---|---|
+| 2021 | 54 | 41 | 77 % | 88 | 67 |
+| 2022 | 130 | 104 | 80 % | 213 | 167 |
+| 2023 | 69 | 56 | 81 % | 110 | 89 |
+| 2024 | 80 | 67 | 84 % | 127 | 107 |
+| 2025 | 89 | 76 | 86 % | 143 | 125 |
 
-2022 reflects the gas-price crisis. Since 2023, revenue rises every year as solar deepens the midday price dip. Results are an upper bound: perfect price foresight, day-ahead market only (no intraday or balancing services), no degradation cost.
+- **Perfect foresight** = the battery plans with the real prices: the maximum possible (upper bound).
+- **Naive forecast** = the battery plans with *yesterday's* prices, then is paid at today's real prices: a realistic baseline any operator should beat.
+- The naive strategy captures a **rising share** of the maximum (77 % → 86 %): the solar-driven daily price shape (cheap midday, expensive evening) is becoming more regular and therefore easier to predict.
+- 2022 reflects the gas-price crisis. Day-ahead market only (no intraday or balancing services), no degradation cost. 1h results: `reports/tables/07_battery_yearly_revenue.csv`.
 
 *Capture rate = volume-weighted price earned by a technology ÷ simple average price. Battery spreads are an upper-bound proxy (no efficiency losses, no charge-before-discharge constraint); Module 4 replaces them with an optimised schedule.*
 
@@ -53,7 +56,7 @@ SMARD CSV exports ──► load_smard.py ──► validate.py ──► kpis.p
 | 1 · `src/load_smard.py` | ✅ | Loads 3 SMARD exports, converts to UTC with correct daylight-saving handling, joins into one hourly table (43,824 rows) |
 | 2 · `src/validate.py` | ✅ | 9 data-quality checks (gaps, duplicates, ranges, frozen values, physics checks) → quality score 99.97 % |
 | 3 · `src/kpis.py` + `sql/` | ✅ | Market KPIs in DuckDB SQL: yearly and monthly capture rates, negative-price exposure, battery spreads, hourly price profiles |
-| 4 · `src/battery.py` + `src/battery_backtest.py` | ✅ | Mixed-integer linear programme (PuLP + HiGHS): optimal charge/discharge schedule per day; backtest of 1,826 days × 3 battery sizes |
+| 4 · `src/battery.py` + `src/battery_backtest.py` | ✅ | Mixed-integer linear programme (PuLP + HiGHS): optimal charge/discharge schedule per day; backtest of 1,826 days × 3 battery sizes, perfect foresight vs naive forecast |
 | 5 · Automation | ⏳ | ENTSO-E API (15-minute prices), GitHub Actions for tests and daily updates |
 | 6 · Dashboard v2 | ⏳ | Power BI report on the KPI tables |
 

@@ -37,3 +37,20 @@ def test_no_charge_and_discharge_in_same_hour():
 def test_battery_ends_empty():
     _, schedule = optimise_day([30, 5, 80, 60, 10, 90], power_mw=1, energy_mwh=2, efficiency=0.9)
     assert schedule[-1][3] == pytest.approx(0, abs=1e-6)
+
+
+def test_perfect_forecast_earns_the_maximum():
+    # if the "forecast" equals the real prices, realised revenue = optimal revenue
+    from battery_backtest import realised_revenue
+    prices = [30, 5, 80, 60, 10, 90]
+    best, plan = optimise_day(prices, power_mw=1, energy_mwh=2, efficiency=0.9)
+    assert realised_revenue(plan, prices) == pytest.approx(best, abs=0.05)
+
+
+def test_wrong_forecast_earns_less():
+    from battery_backtest import realised_revenue
+    real = [10, 50, 20, 100]
+    wrong_forecast = [100, 20, 50, 10]      # pattern completely reversed
+    best, _ = optimise_day(real, power_mw=1, energy_mwh=1, efficiency=1.0)
+    _, plan = optimise_day(wrong_forecast, power_mw=1, energy_mwh=1, efficiency=1.0)
+    assert realised_revenue(plan, real) < best

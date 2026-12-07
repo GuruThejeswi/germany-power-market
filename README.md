@@ -1,9 +1,11 @@
 # Germany Power Market & Battery Value Project
 
+[![tests](https://github.com/GuruThejeswi/germany-power-market/actions/workflows/tests.yml/badge.svg)](https://github.com/GuruThejeswi/germany-power-market/actions/workflows/tests.yml)
+
 An end-to-end analytics pipeline on the German day-ahead electricity market (DE-LU bidding zone), 2021–2025:
 how solar and wind growth reshapes prices, what that means for renewable revenues, and where the value for battery storage comes from.
 
-**Stack:** Python (pandas) · DuckDB + SQL · PuLP + HiGHS (MILP optimisation) · pytest · Git/GitHub · Power BI · *(planned: ENTSO-E API, GitHub Actions)*
+**Stack:** Python (pandas) · DuckDB + SQL · PuLP + HiGHS (MILP optimisation) · pytest · GitHub Actions (CI) · Power BI · *(planned: ENTSO-E API)*
 
 ## Key findings (2021–2025)
 
@@ -57,7 +59,7 @@ SMARD CSV exports ──► load_smard.py ──► validate.py ──► kpis.p
 | 2 · `src/validate.py` | ✅ | 9 data-quality checks (gaps, duplicates, ranges, frozen values, physics checks) → quality score 99.97 % |
 | 3 · `src/kpis.py` + `sql/` | ✅ | Market KPIs in DuckDB SQL: yearly and monthly capture rates, negative-price exposure, battery spreads, hourly price profiles |
 | 4 · `src/battery.py` + `src/battery_backtest.py` | ✅ | Mixed-integer linear programme (PuLP + HiGHS): optimal charge/discharge schedule per day; backtest of 1,826 days × 3 battery sizes, perfect foresight vs naive forecast |
-| 5 · Automation | ⏳ | ENTSO-E API (15-minute prices), GitHub Actions for tests and daily updates |
+| 5 · Automation | 🟡 | ✅ GitHub Actions runs all tests on every push · ⏳ ENTSO-E API (15-minute prices), daily scheduled run |
 | 6 · Dashboard v2 | ⏳ | Power BI report on the KPI tables |
 
 ## How to run

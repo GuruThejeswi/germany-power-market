@@ -3,7 +3,7 @@
 An end-to-end analytics pipeline on the German day-ahead electricity market (DE-LU bidding zone), 2021–2025:
 how solar and wind growth reshapes prices, what that means for renewable revenues, and where the value for battery storage comes from.
 
-**Stack:** Python (pandas) · DuckDB + SQL · pytest · Git/GitHub · Power BI · *(planned: PuLP optimisation, ENTSO-E API, GitHub Actions)*
+**Stack:** Python (pandas) · DuckDB + SQL · PuLP + HiGHS (MILP optimisation) · pytest · Git/GitHub · Power BI · *(planned: ENTSO-E API, GitHub Actions)*
 
 ## Key findings (2021–2025)
 
@@ -20,16 +20,32 @@ how solar and wind growth reshapes prices, what that means for renewable revenue
 3. **Regulatory exposure:** almost a quarter of German solar energy in 2025 was produced in negative-price hours, the periods in which new PV systems receive no EEG payment under §51 EEG (Solarspitzengesetz, since 25 Feb 2025).
 4. **Wind is far less affected:** onshore wind capture rate stayed at 0.82–0.87.
 5. **Battery opportunity grows:** the average daily 4-hour price spread rose from €80 (2023) to €100/MWh (2025), and days with a spread above €100 doubled (89 → 177).
+6. **Battery value is rising:** an optimised 1 MW / 2 MWh battery could have earned up to **€89k per MW in 2025**, up from €69k in 2023 (+29 %), from day-ahead arbitrage alone.
+
+### Battery arbitrage revenue (optimisation model)
+
+Maximum day-ahead arbitrage revenue, € thousand per MW per year (1 MW, 88 % round-trip efficiency, one optimisation per day, perfect foresight):
+
+| Year | 1-hour battery | 2-hour battery | 4-hour battery |
+|---|---|---|---|
+| 2021 | 29 | 54 | 88 |
+| 2022 | 71 | 130 | 213 |
+| 2023 | 37 | 69 | 110 |
+| 2024 | 44 | 80 | 127 |
+| 2025 | 49 | 89 | 143 |
+
+2022 reflects the gas-price crisis. Since 2023, revenue rises every year as solar deepens the midday price dip. Results are an upper bound: perfect price foresight, day-ahead market only (no intraday or balancing services), no degradation cost.
 
 *Capture rate = volume-weighted price earned by a technology ÷ simple average price. Battery spreads are an upper-bound proxy (no efficiency losses, no charge-before-discharge constraint); Module 4 replaces them with an optimised schedule.*
 
 ## Pipeline
 
 ```
-SMARD CSV exports ──► load_smard.py ──► validate.py ──► kpis.py (DuckDB SQL) ──► reports/tables/*.csv ──► Power BI
-   (data/raw)          clean, UTC,        9 quality       capture rates,
-                       one table          checks, score   negative hours,
-                       (parquet)                           spreads, profiles
+SMARD CSV exports ──► load_smard.py ──► validate.py ──► kpis.py (DuckDB SQL) ──────► reports/tables/*.csv ──► Power BI
+   (data/raw)          clean, UTC,        9 quality       capture rates, spreads           ▲
+                       one table          checks, score                                    │
+                       (parquet)    ──────────────────► battery_backtest.py (PuLP MILP) ───┘
+                                                         optimal daily dispatch, 1h/2h/4h
 ```
 
 | Module | Status | What it does |
@@ -37,7 +53,7 @@ SMARD CSV exports ──► load_smard.py ──► validate.py ──► kpis.p
 | 1 · `src/load_smard.py` | ✅ | Loads 3 SMARD exports, converts to UTC with correct daylight-saving handling, joins into one hourly table (43,824 rows) |
 | 2 · `src/validate.py` | ✅ | 9 data-quality checks (gaps, duplicates, ranges, frozen values, physics checks) → quality score 99.97 % |
 | 3 · `src/kpis.py` + `sql/` | ✅ | Market KPIs in DuckDB SQL: yearly and monthly capture rates, negative-price exposure, battery spreads, hourly price profiles |
-| 4 · Battery optimisation | ⏳ | Linear programme (PuLP) for 1h/2h/4h batteries, perfect foresight vs forecast |
+| 4 · `src/battery.py` + `src/battery_backtest.py` | ✅ | Mixed-integer linear programme (PuLP + HiGHS): optimal charge/discharge schedule per day; backtest of 1,826 days × 3 battery sizes |
 | 5 · Automation | ⏳ | ENTSO-E API (15-minute prices), GitHub Actions for tests and daily updates |
 | 6 · Dashboard v2 | ⏳ | Power BI report on the KPI tables |
 
@@ -51,6 +67,7 @@ pip install -r requirements.txt
 python src/load_smard.py          # build data/processed/germany_hourly.parquet
 python src/validate.py            # data-quality report
 python src/kpis.py                # KPI tables -> reports/tables/
+python src/battery_backtest.py    # battery revenue 2021-2025 (~1-2 min)
 python -m pytest                  # run all tests
 ```
 
@@ -58,7 +75,7 @@ Raw data: download *Actual generation*, *Actual consumption* and *Day-ahead pric
 
 ## Kurzfassung (Deutsch)
 
-Analyse des deutschen Day-Ahead-Strommarkts 2021–2025 mit Python, DuckDB/SQL und Power BI. Der Marktwert von Solarstrom sank 2025 auf 52 % des Durchschnittspreises; die Zahl der Stunden mit negativen Preisen stieg von 139 auf 573. Rund 24 % der Solarerzeugung 2025 fiel in Stunden mit negativen Preisen, also in Zeiten, in denen neue PV-Anlagen nach § 51 EEG keine Vergütung erhalten. Gleichzeitig wachsen die täglichen Preisspreads, die Batteriespeicher nutzen können.
+Analyse des deutschen Day-Ahead-Strommarkts 2021–2025 mit Python, DuckDB/SQL und Power BI. Der Marktwert von Solarstrom sank 2025 auf 52 % des Durchschnittspreises; die Zahl der Stunden mit negativen Preisen stieg von 139 auf 573. Rund 24 % der Solarerzeugung 2025 fiel in Stunden mit negativen Preisen, also in Zeiten, in denen neue PV-Anlagen nach § 51 EEG keine Vergütung erhalten. Gleichzeitig wachsen die täglichen Preisspreads: Ein optimierter Batteriespeicher (1 MW / 2 MWh) hätte 2025 bis zu 89.000 € pro MW allein durch Day-Ahead-Arbitrage erlösen können (2023: 69.000 €).
 
 ## Data source & licence
 
